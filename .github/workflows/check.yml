@@ -1,0 +1,19 @@
+name: Kara heartbeat
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: KARA-PC checked in within the last hour
+        run: |
+          last=$(cat beat)
+          age=$(( $(date -u +%s) - $(date -u -d "$last" +%s) ))
+          echo "Last check-in: $last ($((age/60)) minutes ago)"
+          if [ "$age" -gt 3600 ]; then
+            echo "::error::Kara on KARA-PC has not checked in for $((age/60)) minutes. The PC may be off or Kara may be down."
+            exit 1
+          fi
